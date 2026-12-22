@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "AI 翻译助手",
+  "short_name": "AI翻译",
+  "version": "1.0.0",
+  "description": "全页面翻译、划词翻译与网页总结，兼容 OpenAI 协议，支持中英互译。",
+  "permissions": ["storage", "activeTab", "scripting", "contextMenus"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI 翻译助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "translate-page": {
+      "suggested_key": { "default": "Ctrl+Shift+Y" },
+      "description": "翻译 / 还原整个页面"
+    },
+    "summarize-page": {
+      "suggested_key": { "default": "Ctrl+Shift+G" },
+      "description": "总结当前网页"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 翻译助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">译</div>
+      <div class="header-text">
+        <h1>AI 翻译助手</h1>
+        <p>全页翻译 · 划词翻译 · 网页总结</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-title">快捷操作</div>
+      <div class="actions">
+        <button id="btn-translate" class="btn btn-primary">
+          <span class="btn-icon">A</span>
+          <span>翻译 / 还原整页</span>
+        </button>
+        <button id="btn-summarize" class="btn btn-secondary">
+          <span class="btn-icon">≡</span>
+          <span>总结网页</span>
+        </button>
+      </div>
+      <p class="hint">划选网页文字后，附近会自动出现翻译浮窗。</p>
+    </section>
+
+    <section class="card">
+      <div class="card-title">翻译方向</div>
+      <div class="segmented" id="lang-group">
+        <button class="seg" data-lang="auto">自动互译</button>
+        <button class="seg" data-lang="zh">译为中文</button>
+        <button class="seg" data-lang="en">译为英文</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">AI 接口设置 <span class="badge">OpenAI 兼容</span></div>
+      <label class="field">
+        <span>Base URL</span>
+        <input id="base-url" type="text" placeholder="https://api.deepseek.com" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <div class="input-wrap">
+          <input id="api-key" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          <button id="toggle-key" class="eye" type="button" title="显示 / 隐藏">显示</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>模型</span>
+        <input id="model" type="text" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="settings-actions">
+        <button id="btn-save" class="btn btn-save">保存设置</button>
+        <button id="btn-test" class="btn btn-test">测试连接</button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <footer class="footer">数据仅保存在本地浏览器，直接发送至你配置的 AI 服务。</footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
