@@ -68,79 +68,99 @@ async function addHistory(entry) {
   await chrome.storage.local.set({ translationHistory: history.slice(0, HISTORY_LIMIT) });
 }
 
+function isDeepSeekModel(model) {
+  return /deepseek/i.test(String(model || ''));
+}
+
 async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2, maxTokens = 2048 }) {
   const key = String(apiKey || '').trim();
   if (!key) throw new Error('请先在插件设置中填写 API Key');
   if (!model) throw new Error('请先在插件设置中填写模型名称');
 
   const url = normalizeBaseUrl(baseUrl) + '/chat/completions';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000);
+  const baseBody = { model, messages, temperature, max_tokens: maxTokens, stream: false };
 
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature,
-        max_tokens: maxTokens,
-        stream: false,
-      }),
-      signal: controller.signal,
-    });
+  // DeepSeek V4 默认开启思考模式，token 可能被 reasoning_content 耗尽导致正文为空。
+  // 优先用官方参数关闭思考；若服务不支持该参数（400）则退回普通请求。
+  const bodies = isDeepSeekModel(model)
+    ? [{ ...baseBody, thinking: { type: 'disabled' } }, baseBody]
+    : [baseBody];
 
-    const raw = await response.text();
-    if (!response.ok) {
-      let detail = raw.slice(0, 200);
-      try {
-        const parsed = JSON.parse(raw);
-        detail = (parsed.error && parsed.error.message) || detail;
-      } catch (_) {
-        // keep raw text
-      }
-      if (response.status === 401) {
-        throw new Error('API Key 无效或已过期，请检查密钥：' + detail);
-      }
-      if (response.status === 429) {
-        throw new Error('请求过于频繁或额度不足：' + detail);
-      }
-      throw new Error('API 请求失败 (' + response.status + ')：' + detail);
-    }
-
-    let data;
+  let lastError = null;
+  for (const body of bodies) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000);
     try {
-      data = JSON.parse(raw);
-    } catch (_) {
-      throw new Error('API 返回格式错误: ' + raw.slice(0, 300));
-    }
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
 
-    const content = data && data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : null;
-    if (typeof content !== 'string' || !content.trim()) {
-      throw new Error('API 返回内容为空: ' + JSON.stringify(data).slice(0, 300));
-    }
+      const raw = await response.text();
+      if (!response.ok) {
+        let detail = raw.slice(0, 200);
+        try {
+          const parsed = JSON.parse(raw);
+          detail = (parsed.error && parsed.error.message) || detail;
+        } catch (_) {
+          // keep raw text
+        }
+        const error = new Error(
+          response.status === 401
+            ? 'API Key 无效或已过期，请检查密钥：' + detail
+            : response.status === 429
+              ? '请求过于频繁或额度不足：' + detail
+              : 'API 请求失败 (' + response.status + ')：' + detail
+        );
+        error.status = response.status;
+        throw error;
+      }
 
-    const usage = data.usage || {};
-    return {
-      content,
-      usage: {
-        promptTokens: usage.prompt_tokens || 0,
-        completionTokens: usage.completion_tokens || 0,
-        totalTokens: usage.total_tokens || 0,
-      },
-    };
-  } catch (err) {
-    if (err && err.name === 'AbortError') throw new Error('API 请求超时（90 秒）');
-    throw err;
-  } finally {
-    clearTimeout(timer);
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (_) {
+        throw new Error('API 返回格式错误: ' + raw.slice(0, 300));
+      }
+
+      const message = data && data.choices && data.choices[0] && data.choices[0].message;
+      let content = message && message.content;
+      if (typeof content !== 'string' || !content.trim()) {
+        // 思考模式下正文可能在 reasoning_content 中，作为兜底使用
+        if (message && typeof message.reasoning_content === 'string' && message.reasoning_content.trim()) {
+          content = message.reasoning_content;
+        } else {
+          lastError = new Error('API 返回内容为空（可能是 max_tokens 过小或模型仅输出思考内容）');
+          continue;
+        }
+      }
+
+      const usage = data.usage || {};
+      return {
+        content,
+        usage: {
+          promptTokens: usage.prompt_tokens || 0,
+          completionTokens: usage.completion_tokens || 0,
+          totalTokens: usage.total_tokens || 0,
+        },
+      };
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new Error('API 请求超时（90 秒）');
+      if (err && err.status === 400 && body.thinking) {
+        lastError = err;
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastError || new Error('API 请求失败');
 }
 
 function languageName(code) {
