@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LINGUA // AI 翻译助手 — 全页面翻译、划词翻译、网页总结，接入你自己的 AI 接口。">
+  <title>LINGUA // AI 翻译助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="glow-orb glow-1" aria-hidden="true"></div>
+  <div class="glow-orb glow-2" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>TRANSLATION ENGINE ONLINE</span><span>◆</span><span>OPENAI PROTOCOL COMPATIBLE</span><span>◆</span><span>LOCAL-FIRST PRIVACY</span><span>◆</span><span>ZERO CONFIG LATENCY</span><span>◆</span>
+      <span>TRANSLATION ENGINE ONLINE</span><span>◆</span><span>OPENAI PROTOCOL COMPATIBLE</span><span>◆</span><span>LOCAL-FIRST PRIVACY</span><span>◆</span><span>ZERO CONFIG LATENCY</span><span>◆</span>
+    </div>
+  </div>
+
+  <header class="header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-glyph">L</span>
+        <span class="brand-text">LINGUA<span class="brand-slash">//</span></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#modules"><span>01</span> 核心模块</a>
+        <a href="#system"><span>02</span> 系统优势</a>
+        <a href="#install"><span>03</span> 部署指南</a>
+        <a href="#faq"><span>04</span> 常见问题</a>
+      </nav>
+      <div class="sys-status"><span class="pulse-dot"></span> SYSTEM ONLINE</div>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CHROME EXTENSION / v1.1</div>
+          <h1 class="hero-title">
+            <span class="title-line">BREAK THE</span>
+            <span class="title-line accent">LANGUAGE</span>
+            <span class="title-line">BARRIER<span class="cursor">_</span></span>
+          </h1>
+          <p class="hero-desc">一个把语言障碍彻底消除的浏览器引擎。全页面翻译、划词翻译、网页总结三合一，接入你自己的 AI 接口，让信息流动不再有边界。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install"><span>部署扩展</span><span class="btn-arrow">↗</span></a>
+            <a class="btn btn-outline" href="#modules">查看模块</a>
+          </div>
+          <div class="hero-specs">
+            <div class="spec"><strong>03</strong><span>核心模块</span></div>
+            <div class="spec"><strong>∞</strong><span>翻译次数</span></div>
+            <div class="spec"><strong>100%</strong><span>本地存储</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hud-frame">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="hud-head">
+              <span class="hud-dots"><i></i><i></i><i></i></span>
+              <span class="hud-path">lingua://translate/engine</span>
+              <span class="hud-live">● LIVE</span>
+            </div>
+            <div class="hud-body">
+              <div class="code-line"><span class="line-num">01</span><span class="code-comment">// initialize translation core</span></div>
+              <div class="code-line"><span class="line-num">02</span><span class="code-key">source</span><span class="code-punc">:</span> <span class="code-str">"Hello world, this is a selection."</span></div>
+              <div class="code-line"><span class="line-num">03</span><span class="code-key">engine</span><span class="code-punc">:</span> <span class="code-str">"deepseek-v4-flash"</span></div>
+              <div class="code-line"><span class="line-num">04</span><span class="code-comment">// processing...</span></div>
+              <div class="code-line result-line"><span class="line-num">05</span><span class="code-key output">output</span><span class="code-punc">:</span> <span class="code-str result" id="typeTarget"></span><span class="type-cursor"></span></div>
+              <div class="hud-meter"><span class="meter-fill"></span></div>
+            </div>
+            <div class="hud-foot"><span>LATENCY 0.8s</span><span>TOKENS 142</span><span>STATUS: OK</span></div>
+          </div>
+          <div class="visual-tag tag-a">INPUT / 中文</div>
+          <div class="visual-tag tag-b">OUTPUT / EN</div>
+        </div>
+      </div>
+      <div class="scroll-hint"><span>SCROLL TO EXPLORE</span><span class="scroll-line"></span></div>
+    </section>
+
+    <section class="section modules" id="modules">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow"><span class="eyebrow-line"></span> 01 / CORE MODULES</div>
+          <h2>THREE MODES.<br><span class="text-accent">ZERO FRICTION.</span></h2>
+          <p>从整页浏览到一词一句，从阅读到理解——三种模式覆盖你所有的跨语言场景。</p>
+        </div>
+
+        <div class="module-grid">
+          <article class="module-card">
+            <div class="module-index">01</div>
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M7 13h10M7 16h6"/></svg>
+            </div>
+            <h3>全页面翻译</h3>
+            <p>一键扫描并翻译页面所有可见文本，智能分批请求，翻译后可随时还原原文。</p>
+            <div class="module-tags"><span>BATCH</span><span>RESTORE</span><span>AUTO-DETECT</span></div>
+            <div class="module-visual page-visual"><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-line active"></div><div class="mini-line short active"></div></div>
+          </article>
+
+          <article class="module-card featured">
+            <div class="module-index">02</div>
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l7 16 2.5-6.5L20 11 4 4z"/></svg>
+            </div>
+            <h3>划词翻译</h3>
+            <p>选中任意文字，翻译浮窗即时出现在选区旁。结果一键复制，阅读节奏不被打断。</p>
+            <div class="module-tags"><span>INSTANT</span><span>COPY</span><span>FLOATING</span></div>
+            <div class="module-visual select-visual"><span class="sel-highlight">selected text</span><div class="sel-popup"><span>译文结果</span></div></div>
+          </article>
+
+          <article class="module-card">
+            <div class="module-index">03</div>
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 11h16M4 16h9"/><circle cx="18" cy="17" r="3"/></svg>
+            </div>
+            <h3>网页总结</h3>
+            <p>自动提取正文核心，生成条理清晰的要点总结。长文报告，几秒掌握关键信息。</p>
+            <div class="module-tags"><span>EXTRACT</span><span>SUMMARIZE</span><span>PANEL</span></div>
+            <div class="module-visual summary-visual"><div class="sum-bar"></div><div class="sum-bar short"></div><div class="sum-bar"></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section system" id="system">
+      <div class="container system-inner">
+        <div class="system-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> 02 / SYSTEM ADVANTAGE</div>
+          <h2>YOUR AI.<br><span class="text-accent">YOUR RULES.</span></h2>
+          <p>不做黑盒，不绑死服务。填入你自己的 API Key 与 Base URL，接入任意兼容 OpenAI 协议的大模型——选择权始终在你手里。</p>
+          <div class="feature-list">
+            <div class="list-item"><span class="item-idx">[+]</span><div><strong>开放协议</strong><small>DeepSeek / OpenAI / 任意中转服务</small></div></div>
+            <div class="list-item"><span class="item-idx">[+]</span><div><strong>本地优先</strong><small>配置与历史仅存浏览器，请求直连服务商</small></div></div>
+            <div class="list-item"><span class="item-idx">[+]</span><div><strong>管理面板</strong><small>配置、语言方向、历史与 Token 统计</small></div></div>
+            <div class="list-item"><span class="item-idx">[+]</span><div><strong>快捷键支持</strong><small>Ctrl+Shift+Y 翻译 / Ctrl+Shift+G 总结</small></div></div>
+          </div>
+        </div>
+        <div class="console-wrap">
+          <div class="console">
+            <div class="console-head"><span>CONTROL_PANEL.SYS</span><span class="console-id">ID: 0x1A4F</span></div>
+            <div class="console-row"><span class="console-label">BASE_URL</span><span class="console-value">https://api.deepseek.com</span></div>
+            <div class="console-row"><span class="console-label">MODEL</span><span class="console-value highlight">deepseek-v4-flash</span></div>
+            <div class="console-row"><span class="console-label">SOURCE → TARGET</span><span class="console-value">AUTO → AUTO</span></div>
+            <div class="console-chart">
+              <div class="chart-label">TOKEN USAGE / 7D</div>
+              <div class="chart-bars"><i style="--h:28%"></i><i style="--h:45%"></i><i style="--h:36%"></i><i style="--h:68%"></i><i style="--h:52%"></i><i style="--h:82%"></i><i style="--h:64%"></i></div>
+            </div>
+            <div class="console-foot"><span>REQUESTS: 128</span><span>TOKENS: 24.6K</span><span class="ok">● ALL SYSTEMS OK</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section deploy" id="install">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow"><span class="eyebrow-line"></span> 03 / DEPLOYMENT</div>
+          <h2>DEPLOY IN <span class="text-accent">3 STEPS</span></h2>
+          <p>无需注册，无需付费。从下载到开始翻译，只需几分钟。</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top"><span class="step-num">01</span><span class="step-status">[ READY ]</span></div>
+            <h3>获取源码</h3>
+            <p>克隆或下载项目到本地，保持文件夹结构完整。</p>
+            <div class="terminal-cmd"><span class="cmd-prompt">$</span> git clone &lt;repository&gt;</div>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">02</span><span class="step-status">[ LOADING ]</span></div>
+            <h3>载入浏览器</h3>
+            <p>打开 <code>chrome://extensions</code>，启用开发者模式，点击「加载已解压的扩展程序」并选择项目目录。</p>
+            <div class="terminal-cmd"><span class="cmd-prompt">$</span> chrome://extensions</div>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">03</span><span class="step-status">[ ONLINE ]</span></div>
+            <h3>接入 AI 引擎</h3>
+            <p>在 popup 或管理面板中填写 Base URL、API Key 与模型名称，保存后即可开始翻译。</p>
+            <div class="terminal-cmd"><span class="cmd-prompt">$</span> lingua --config --ready</div>
+          </div>
+        </div>
+        <div class="deploy-cta">
+          <div class="cta-glow"></div>
+          <span class="cta-label">INITIALIZE NOW</span>
+          <h3>准备好打破语言边界了吗？</h3>
+          <a class="btn btn-primary" href="#top"><span>返回顶部</span><span class="btn-arrow">↑</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow"><span class="eyebrow-line"></span> 04 / FAQ</div>
+          <h2>SYSTEM <span class="text-accent">NOTES</span></h2>
+        </div>
+        <div class="faq-grid">
+          <details class="faq-item"><summary><span>[?]</span> 支持哪些 AI 服务？</summary><p>任何兼容 OpenAI Chat Completions 协议的服务均可使用，包括 DeepSeek、OpenAI 官方接口及各类中转服务。只需填写对应的 Base URL、API Key 和模型名称。</p></details>
+          <details class="faq-item"><summary><span>[?]</span> 我的数据会上传到哪里？</summary><p>配置、翻译历史与 Token 统计均保存在你的浏览器本地。翻译请求由插件后台直接发送到你填写的 AI 服务地址，不经过任何第三方服务器。</p></details>
+          <details class="faq-item"><summary><span>[?]</span> 翻译失败怎么办？</summary><p>请先在管理面板点击「测试连接」确认接口可用。常见原因包括 API Key 无效、余额不足、模型名称错误。使用 DeepSeek V4 时插件已自动适配其思考模式。</p></details>
+          <details class="faq-item"><summary><span>[?]</span> 可以自定义翻译方向吗？</summary><p>可以。在管理面板的「语言方向」中分别设置源语言与目标语言（自动检测 / 中文 / 英文），设置后对全部翻译功能统一生效。</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><span class="brand-glyph">L</span><div><strong>LINGUA // AI 翻译助手</strong><p>BREAK THE LANGUAGE BARRIER.</p></div></div>
+      <div class="footer-links"><a href="#modules">核心模块</a><a href="#install">部署指南</a><a href="#faq">系统说明</a></div>
+      <div class="footer-meta">© 2026 LINGUA · OPEN SOURCE</div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
