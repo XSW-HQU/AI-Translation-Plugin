@@ -93,6 +93,7 @@ code { font-family: var(--mono); color: var(--cyan); background: rgba(56, 220, 2
 .btn-primary:hover { box-shadow: 0 0 30px rgba(56, 220, 245, .5); background: #7dddf5; transform: translateY(-2px); }
 .btn-outline { border-color: var(--line-strong); color: var(--text); background: rgba(255,255,255,.02); }
 .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 220, 245, .07); }
+.btn-sm { padding: 10px 16px; font-size: 13px; gap: 8px; }
 .btn-arrow { font-size: 19px; }
 
 /* Hero */
@@ -223,11 +224,13 @@ code { font-family: var(--mono); color: var(--cyan); background: rgba(56, 220, 2
 .step p { font-size: 15px; color: var(--body); min-height: 90px; }
 .terminal-cmd { margin-top: 20px; padding: 13px 15px; background: #050a12; border: 1px solid var(--line); font-size: 13px; color: #b6c6d8; word-break: break-all; }
 .cmd-prompt { color: var(--lime); margin-right: 8px; }
+.step-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .deploy-cta { position: relative; margin-top: 60px; padding: 60px 24px; text-align: center; border: 1px solid var(--line-strong); background: rgba(56, 220, 245, .04); overflow: hidden; }
 .cta-glow { position: absolute; width: 420px; height: 420px; background: radial-gradient(circle, rgba(56, 220, 245, .18), transparent 65%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .cta-label { font-size: 12px; letter-spacing: .18em; color: var(--cyan); }
 .deploy-cta h3 { color: #fff; font-size: 32px; margin: 14px 0 26px; position: relative; }
 .deploy-cta .btn { position: relative; }
+.cta-note { position: relative; margin: 18px auto 0; max-width: 560px; font-size: 13px; color: var(--dim); }
 
 /* FAQ */
 .faq { border-top: 1px solid var(--line); }
