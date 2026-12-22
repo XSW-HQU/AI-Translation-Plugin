@@ -24,7 +24,8 @@ function getSettings() {
 }
 
 async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2, maxTokens = 2048 }) {
-  if (!apiKey) throw new Error('请先在插件设置中填写 API Key');
+  const key = String(apiKey || '').trim();
+  if (!key) throw new Error('请先在插件设置中填写 API Key');
   if (!model) throw new Error('请先在插件设置中填写模型名称');
 
   const url = normalizeBaseUrl(baseUrl) + '/chat/completions';
@@ -36,7 +37,7 @@ async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
         model,
@@ -50,7 +51,20 @@ async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2,
 
     const raw = await response.text();
     if (!response.ok) {
-      throw new Error(`API 请求失败 (${response.status}): ${raw.slice(0, 300)}`);
+      let detail = raw.slice(0, 200);
+      try {
+        const parsed = JSON.parse(raw);
+        detail = (parsed.error && parsed.error.message) || detail;
+      } catch (_) {
+        // keep raw text
+      }
+      if (response.status === 401) {
+        throw new Error('API Key 无效或已过期，请检查密钥：' + detail);
+      }
+      if (response.status === 429) {
+        throw new Error('请求过于频繁或额度不足：' + detail);
+      }
+      throw new Error('API 请求失败 (' + response.status + ')：' + detail);
     }
 
     let data;
