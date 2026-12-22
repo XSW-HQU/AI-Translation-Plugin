@@ -3,7 +3,8 @@
 const DEFAULT_SETTINGS = {
   apiKey: '',
   baseUrl: 'https://api.deepseek.com',
-  model: 'deepseek-chat',
+  model: 'deepseek-v4-flash',
+  sourceLang: 'auto',
   targetLang: 'auto',
 };
 
@@ -18,6 +19,7 @@ const elements = {
   summarize: document.getElementById('btn-summarize'),
   save: document.getElementById('btn-save'),
   test: document.getElementById('btn-test'),
+  dashboard: document.getElementById('btn-dashboard'),
 };
 
 let currentLang = DEFAULT_SETTINGS.targetLang;
@@ -107,6 +109,7 @@ async function init() {
 
   elements.translate.addEventListener('click', () => runOnPage('toggle-page', '已向页面发送翻译指令'));
   elements.summarize.addEventListener('click', () => runOnPage('summarize', '已向页面发送总结指令'));
+  elements.dashboard.addEventListener('click', () => chrome.runtime.openOptionsPage());
 }
 
 init();

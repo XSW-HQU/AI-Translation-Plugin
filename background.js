@@ -3,9 +3,16 @@
 const DEFAULT_SETTINGS = {
   apiKey: '',
   baseUrl: 'https://api.deepseek.com',
-  model: 'deepseek-chat',
+  model: 'deepseek-v4-flash',
+  sourceLang: 'auto',
   targetLang: 'auto',
 };
+
+const HISTORY_LIMIT = 200;
+
+function emptyStats() {
+  return { totalPrompt: 0, totalCompletion: 0, totalTokens: 0, requests: 0, byDay: {} };
+}
 
 function normalizeBaseUrl(input) {
   let url = String(input || '').trim().replace(/\/+$/, '');
@@ -21,6 +28,44 @@ function getSettings() {
       resolve({ ...DEFAULT_SETTINGS, ...items });
     });
   });
+}
+
+function getHistory() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get({ translationHistory: [] }, (items) => resolve(items.translationHistory || []));
+  });
+}
+
+function getStats() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get({ tokenStats: emptyStats() }, (items) => resolve({ ...emptyStats(), ...(items.tokenStats || {}) }));
+  });
+}
+
+async function recordUsage(usage, model) {
+  if (!usage || !usage.totalTokens) return;
+  const stats = await getStats();
+  stats.totalPrompt += usage.promptTokens || 0;
+  stats.totalCompletion += usage.completionTokens || 0;
+  stats.totalTokens += usage.totalTokens || 0;
+  stats.requests += 1;
+  const day = new Date().toISOString().slice(0, 10);
+  if (!stats.byDay[day]) stats.byDay[day] = { tokens: 0, requests: 0 };
+  stats.byDay[day].tokens += usage.totalTokens || 0;
+  stats.byDay[day].requests += 1;
+  await chrome.storage.local.set({ tokenStats: stats });
+}
+
+async function addHistory(entry) {
+  const history = await getHistory();
+  history.unshift({
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+    timestamp: Date.now(),
+    model: '',
+    usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
+    ...entry,
+  });
+  await chrome.storage.local.set({ translationHistory: history.slice(0, HISTORY_LIMIT) });
 }
 
 async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2, maxTokens = 2048 }) {
@@ -80,7 +125,16 @@ async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2,
     if (typeof content !== 'string' || !content.trim()) {
       throw new Error('API 返回内容为空: ' + JSON.stringify(data).slice(0, 300));
     }
-    return content;
+
+    const usage = data.usage || {};
+    return {
+      content,
+      usage: {
+        promptTokens: usage.prompt_tokens || 0,
+        completionTokens: usage.completion_tokens || 0,
+        totalTokens: usage.total_tokens || 0,
+      },
+    };
   } catch (err) {
     if (err && err.name === 'AbortError') throw new Error('API 请求超时（90 秒）');
     throw err;
@@ -89,12 +143,28 @@ async function callOpenAI({ apiKey, baseUrl, model, messages, temperature = 0.2,
   }
 }
 
-function buildTranslatePrompt(texts, targetLang) {
-  const direction = targetLang === 'auto'
-    ? 'For each item, detect its language: translate Simplified Chinese into English, and English into Simplified Chinese. Other languages should be translated into Simplified Chinese.'
-    : targetLang === 'zh'
-      ? 'Translate every item into Simplified Chinese.'
-      : 'Translate every item into natural English.';
+function languageName(code) {
+  if (code === 'zh') return 'Simplified Chinese';
+  if (code === 'en') return 'English';
+  return 'the source language';
+}
+
+function buildTranslatePrompt(texts, sourceLang, targetLang) {
+  const source = sourceLang || 'auto';
+  const target = targetLang || 'auto';
+
+  let direction;
+  if (target === 'auto' && source === 'auto') {
+    direction = 'For each item, detect its language: translate Simplified Chinese into English, and English into Simplified Chinese. Other languages should be translated into Simplified Chinese.';
+  } else if (target === 'auto') {
+    direction = `For each item, if it is ${languageName(source)} translate it into the other language (Chinese <-> English); otherwise translate it into Simplified Chinese.`;
+  } else if (source === 'auto') {
+    direction = `Detect the language of each item and translate it into ${languageName(target)}.`;
+  } else if (source === target) {
+    direction = `Keep each item in ${languageName(target)} and polish its wording without changing the meaning.`;
+  } else {
+    direction = `Translate each item from ${languageName(source)} into ${languageName(target)}.`;
+  }
 
   return [
     'You are a professional translator.',
@@ -137,19 +207,33 @@ async function handleTranslate(payload = {}) {
   const texts = (payload.texts || []).map((item) => String(item));
   if (!texts.length) return { translations: [] };
 
+  const sourceLang = payload.sourceLang !== undefined ? payload.sourceLang : settings.sourceLang;
+  const targetLang = payload.targetLang !== undefined ? payload.targetLang : settings.targetLang;
+
   try {
-    const raw = await callOpenAI({
+    const { content, usage } = await callOpenAI({
       apiKey: settings.apiKey,
       baseUrl: settings.baseUrl,
       model: settings.model,
-      messages: [{ role: 'user', content: buildTranslatePrompt(texts, settings.targetLang) }],
+      messages: [{ role: 'user', content: buildTranslatePrompt(texts, sourceLang, targetLang) }],
       temperature: 0.2,
       maxTokens: Math.min(8192, 1024 + texts.join('').length * 2),
     });
-    const arr = parseJsonArray(raw);
-    return {
-      translations: texts.map((original, i) => (typeof arr[i] === 'string' ? arr[i] : original)),
-    };
+    const arr = parseJsonArray(content);
+    const translations = texts.map((original, i) => (typeof arr[i] === 'string' ? arr[i] : original));
+
+    await recordUsage(usage, settings.model);
+    await addHistory({
+      type: 'translate',
+      sourceLang,
+      targetLang,
+      text: texts.join('\n').slice(0, 300),
+      translated: translations.join('\n').slice(0, 300),
+      model: settings.model,
+      usage,
+    });
+
+    return { translations };
   } catch (err) {
     return { error: err && err.message ? err.message : String(err) };
   }
@@ -160,9 +244,10 @@ async function handleSummarize(payload = {}) {
   const text = String(payload.text || '').slice(0, 20000);
   if (!text.trim()) return { error: '页面没有可总结的内容' };
 
-  const language = settings.targetLang === 'en' ? 'English' : 'Simplified Chinese';
+  const targetLang = payload.targetLang !== undefined ? payload.targetLang : settings.targetLang;
+  const language = targetLang === 'en' ? 'English' : 'Simplified Chinese';
   try {
-    const summary = await callOpenAI({
+    const { content, usage } = await callOpenAI({
       apiKey: settings.apiKey,
       baseUrl: settings.baseUrl,
       model: settings.model,
@@ -180,7 +265,19 @@ async function handleSummarize(payload = {}) {
       temperature: 0.3,
       maxTokens: 2048,
     });
-    return { summary };
+
+    await recordUsage(usage, settings.model);
+    await addHistory({
+      type: 'summarize',
+      sourceLang: 'auto',
+      targetLang: targetLang === 'en' ? 'en' : 'zh',
+      text: text.slice(0, 300),
+      translated: content.slice(0, 300),
+      model: settings.model,
+      usage,
+    });
+
+    return { summary: content };
   } catch (err) {
     return { error: err && err.message ? err.message : String(err) };
   }
@@ -189,7 +286,7 @@ async function handleSummarize(payload = {}) {
 async function handleCheck(payload = {}) {
   const settings = payload.settings || await getSettings();
   try {
-    const raw = await callOpenAI({
+    const { content, usage } = await callOpenAI({
       apiKey: settings.apiKey,
       baseUrl: settings.baseUrl,
       model: settings.model,
@@ -197,7 +294,8 @@ async function handleCheck(payload = {}) {
       temperature: 0,
       maxTokens: 16,
     });
-    return { ok: true, preview: raw.trim().slice(0, 100) };
+    await recordUsage(usage, settings.model);
+    return { ok: true, preview: content.trim().slice(0, 100) };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
@@ -208,6 +306,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     'ai-translate': handleTranslate,
     'ai-summarize': handleSummarize,
     'ai-check': handleCheck,
+    'get-history': async () => ({ history: await getHistory() }),
+    'clear-history': async () => {
+      await chrome.storage.local.set({ translationHistory: [] });
+      return { ok: true };
+    },
+    'get-stats': async () => ({ stats: await getStats() }),
+    'reset-stats': async () => {
+      await chrome.storage.local.set({ tokenStats: emptyStats() });
+      return { ok: true };
+    },
+    'save-settings': async (payload) => {
+      await chrome.storage.sync.set(payload);
+      return { ok: true };
+    },
   };
   const type = message && message.type;
   if (handlers[type]) {
@@ -241,10 +353,15 @@ chrome.runtime.onInstalled.addListener(() => {
     { id: 'ai-translate-selection', title: 'AI 翻译选中文字', contexts: ['selection'] },
     { id: 'ai-translate-page', title: 'AI 翻译 / 还原整个页面', contexts: ['page'] },
     { id: 'ai-summarize-page', title: 'AI 总结当前网页', contexts: ['page'] },
+    { id: 'ai-open-dashboard', title: '打开管理面板', contexts: ['page'] },
   ].forEach((item) => chrome.contextMenus.create(item));
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === 'ai-open-dashboard') {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
   if (!tab || !tab.id) return;
   if (info.menuItemId === 'ai-translate-selection') {
     await sendToTab(tab.id, { type: 'translate-selection', text: info.selectionText || '' });

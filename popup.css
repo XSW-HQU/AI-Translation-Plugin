@@ -147,3 +147,9 @@ body {
 .status.error { color: #dc2626; }
 
 .footer { text-align: center; color: #9ca3af; font-size: 10px; padding: 2px 10px 6px; line-height: 1.5; }
+.footer p { margin: 6px 0 0; }
+.dashboard-link {
+  border: 0; background: transparent; color: var(--primary);
+  font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 8px;
+}
+.dashboard-link:hover { text-decoration: underline; }

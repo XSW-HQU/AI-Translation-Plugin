@@ -8,7 +8,8 @@
   const DEFAULT_SETTINGS = {
     apiKey: '',
     baseUrl: 'https://api.deepseek.com',
-    model: 'deepseek-chat',
+    model: 'deepseek-v4-flash',
+    sourceLang: 'auto',
     targetLang: 'auto',
   };
 
