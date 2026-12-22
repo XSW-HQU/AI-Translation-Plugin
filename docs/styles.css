@@ -231,6 +231,7 @@ code { font-family: var(--mono); color: var(--cyan); background: rgba(56, 220, 2
 .deploy-cta h3 { color: #fff; font-size: 32px; margin: 14px 0 26px; position: relative; }
 .deploy-cta .btn { position: relative; }
 .cta-note { position: relative; margin: 18px auto 0; max-width: 560px; font-size: 13px; color: var(--dim); }
+.cta-note a { color: var(--cyan); text-decoration: underline; }
 
 /* FAQ */
 .faq { border-top: 1px solid var(--line); }
