@@ -1,1 +1,1 @@
-# AI-Applications
+# AI-Translation-Plugin
